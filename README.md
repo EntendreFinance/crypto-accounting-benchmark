@@ -13,6 +13,31 @@ real ledger recorded, and the scorer only checks whether the model reproduced it
   118 tasks with prompts, expected answers, rubrics, and a manifest. Downloaded by one command
   below; nothing from it is stored in this repository.
 
+![The public evaluation workflow](evaluation-flow.png)
+
+## Verify the 118 tasks without a model key
+
+Use Git and Python 3.10+. On Windows, start near the drive root to keep paths short. These commands pin the dataset revision used to check this guide.
+
+```sh
+git clone --depth 1 https://github.com/EntendreFinance/crypto-accounting-benchmark.git
+cd crypto-accounting-benchmark
+python -m venv .venv
+```
+
+Activate with `.\.venv\Scripts\Activate.ps1` in PowerShell or `source .venv/bin/activate` in Bash on macOS or Linux.
+
+```sh
+python -m pip install -e ".[openai]"
+cab dataset download --revision 0ec25963a7dc7214d95bc67fbeeb8280182e52d8
+cab dataset verify
+cab self-test
+```
+
+Expect 118 tasks, 354 file hashes checked and an empty `failures` list. The self-test scores each recorded answer against its own rubric. A perfect result checks the evaluator. Model performance requires separate inference.
+
+For your own run, [configure a model](https://github.com/EntendreFinance/crypto-accounting-benchmark#3-point-it-at-a-model) and check provider costs first. Inspect `output/<run>/evaluation.json` for individual decisions and `output/leaderboard.html` for the local comparison. Report the scorer alongside your score. The [paper](https://arxiv.org/abs/2609.14811) uses a rubric-guided judge that can credit equivalent accounting treatments. The public runner computes a deterministic lower bound.
+
 ---
 
 ## Table of contents
@@ -363,8 +388,7 @@ use of this runner is not by itself a permitted use of the data.
 
 ## Citation
 
-The paper is not on a preprint server, so no DOI or arXiv identifier is asserted. Cite the
-paper and the dataset:
+Use the [research paper](https://arxiv.org/abs/2609.14811) and cite the dataset revision used for evaluation.
 
 ```
 Kareem Khattab, Omar Khattab, and Mohamed Ibrahem.
@@ -380,7 +404,8 @@ Crypto-Asset Accounting Tasks. Entendre Finance, September 2026.
   year         = {2026},
   month        = sep,
   institution  = {Entendre Finance},
-  note         = {Public benchmark dataset and evaluation set},
+  eprint       = {2609.14811},
+  archivePrefix = {arXiv},
   howpublished = {\url{https://huggingface.co/datasets/Entendre/Crypto-Accounting-Bench}}
 }
 ```
